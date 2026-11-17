@@ -1,4 +1,4 @@
-## Unreleased
+## 0.14.0
 
 * `ChartForecast`: levels and bands bounded in time, which may run past the last candle, with a dashed line at each deadline.
 * The forming candle's price is labelled in the right gutter, in the candle's colour.
