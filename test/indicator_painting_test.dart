@@ -281,4 +281,45 @@ void main() {
       ),
     );
   });
+
+  testWidgets('a forecast draws its levels and bands past the last candle, and a line at each deadline', (
+    tester,
+  ) async {
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter);
+    final candles = _candles();
+    final now = candles.last.endTimestamp;
+    const level = Color(0xFF00AA00);
+    const band = Color(0x3300AAFF);
+    const deadline = Color(0xFFAAAAAA);
+    final forecast = ChartForecast(
+      levels: [ChartForecastLevel(price: 120, start: candles.first.timestamp, end: now + 5 * 60000, color: level)],
+      bands: [ChartForecastBand(low: 125, start: now, end: now + 5 * 60000, color: band)],
+      deadlineColor: deadline,
+    );
+    // The band starts at the last candle's close, the level runs on as far.
+    Rect? bandRect;
+
+    await _pumpChart(tester, [forecast]);
+
+    expect(
+      chart,
+      paints..something((method, args) {
+        if (method != #drawRect || (args[1] as Paint).color.toARGB32() != band.toARGB32()) return false;
+        bandRect = args[0] as Rect;
+        // Open on top, it reaches the price pane's top, a few pixels down.
+        return bandRect!.top < 20;
+      }),
+    );
+    expect(
+      chart,
+      paints..something((method, args) {
+        if (method != #drawLine || (args[2] as Paint).color.toARGB32() != level.toARGB32()) return false;
+        return (args[1] as Offset).dx == bandRect!.right;
+      }),
+    );
+    expect(
+      chart,
+      paints..something((method, args) => method == #drawPoints && (args[2] as Paint).color.toARGB32() == deadline.toARGB32()),
+    );
+  });
 }

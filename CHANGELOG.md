@@ -1,5 +1,6 @@
 ## Unreleased
 
+* `ChartForecast`: levels and bands bounded in time, which may run past the last candle, with a dashed line at each deadline.
 * The forming candle's price is labelled in the right gutter, in the candle's colour.
 * `ChartStyle.candleCountdown`: that label counts down to the candle's close, on by default.
 * `ChartPaneIndicator.label`: a pane's name, written in its top-left corner.

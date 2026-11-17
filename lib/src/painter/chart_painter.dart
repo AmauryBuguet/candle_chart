@@ -21,6 +21,7 @@ import 'candle_painter.dart';
 import 'crosshair_painter.dart';
 import 'dashes.dart';
 import 'drawing_painter.dart';
+import 'forecast_painter.dart';
 import 'last_price_painter.dart';
 import 'position_painter.dart';
 import 'price_line_painter.dart';
@@ -160,9 +161,17 @@ class ChartPainter extends CustomPainter {
 
     // Studies sit over the candles but under the trade objects.
     final intervalMs = candles.isEmpty ? 1 : candles.first.endTimestamp - candles.first.timestamp;
-    _dimmed(
-      canvas,
-      () => SeriesPainter(
+    _dimmed(canvas, () {
+      final forecasts = ForecastPainter(
+        canvas: canvas,
+        rect: chartRect,
+        xForTime: (t) => _getXPositionFromTime(t, chartRect),
+        yForValue: (v) => _getYPositionFromPrice(v, chartRect),
+      );
+      for (final (overlay, _) in overlays) {
+        if (overlay is ChartForecast) forecasts.draw(overlay);
+      }
+      SeriesPainter(
         canvas: canvas,
         rect: chartRect,
         candles: candles,
@@ -172,8 +181,8 @@ class ChartPainter extends CustomPainter {
         xForTime: (t) => _getXPositionFromTime(t, chartRect),
         yForValue: (v) => _getYPositionFromPrice(v, chartRect),
         textStyle: style.labelStyle.textStyle,
-      ).draw(_combinedOverlays()),
-    );
+      ).draw(_combinedOverlays());
+    });
 
     // Draft entry/SL/TP lines, then the orders.
     PriceLinePainter(canvas: canvas, projection: projection, priceAxis: priceAxis, timeAxis: timeAxis)

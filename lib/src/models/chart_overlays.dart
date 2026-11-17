@@ -172,6 +172,56 @@ class ChartOrderBookProfile extends ChartOverlay {
   List<Object?> get props => [bids, asks, bidColor, askColor, side];
 }
 
+/// A price that holds from [start] to [end], in UTC milliseconds — a strike
+/// with a deadline, say.
+class ChartForecastLevel extends Equatable {
+  const ChartForecastLevel({required this.price, required this.start, required this.end, required this.color})
+    : assert(end > start);
+
+  final double price;
+  final int start;
+  final int end;
+  final Color color;
+
+  @override
+  List<Object> get props => [price, start, end, color];
+}
+
+/// A price range filled from [start] to [end]; a side left null reaches
+/// that edge of the price pane.
+class ChartForecastBand extends Equatable {
+  const ChartForecastBand({this.low, this.high, required this.start, required this.end, required this.color})
+    : assert(end > start),
+      assert(low == null || high == null || high >= low);
+
+  final double? low;
+  final double? high;
+  final int start;
+  final int end;
+
+  /// The fill, its alpha as the host wants the band to weigh.
+  final Color color;
+
+  @override
+  List<Object?> get props => [low, high, start, end, color];
+}
+
+/// Levels and bands bounded in time, which may run ahead of the last candle
+/// into the space on its right, and a dashed vertical line at each time one
+/// of them ends, in [deadlineColor] when there is one. Bands go under the
+/// levels. The chart writes no label: the host lays its own over the
+/// chart's transform, where it can take a tap.
+class ChartForecast extends ChartOverlay {
+  const ChartForecast({this.levels = const [], this.bands = const [], this.deadlineColor});
+
+  final List<ChartForecastLevel> levels;
+  final List<ChartForecastBand> bands;
+  final Color? deadlineColor;
+
+  @override
+  List<Object?> get props => [levels, bands, deadlineColor];
+}
+
 /// The calendar periods [ChartPeriodLevels] reads its levels from, in UTC:
 /// a week starts on Monday.
 enum ChartLevelPeriod {
