@@ -143,23 +143,7 @@ class ChartPainter extends CustomPainter {
       }
     });
 
-    final candlePainter = CandlePainter(
-      canvas: canvas,
-      projection: projection,
-      candles: candles,
-      firstIndex: firstIndex,
-      endIndex: effectiveEndIndex,
-      style: style,
-      priceAxis: priceAxis,
-      timeAxis: timeAxis,
-    );
-    if (style.chartType == ChartType.line) {
-      candlePainter.drawCloseLine();
-    } else {
-      candlePainter.drawCandles();
-    }
-
-    // Studies sit over the candles but under the trade objects.
+    // Studies and unselected drawings sit under the candles, the trade objects over them.
     final intervalMs = candles.isEmpty ? 1 : candles.first.endTimestamp - candles.first.timestamp;
     _dimmed(canvas, () {
       final forecasts = ForecastPainter(
@@ -184,6 +168,41 @@ class ChartPainter extends CustomPainter {
       ).draw(_combinedOverlays());
     });
 
+    final drawingPainter = drawings.isEmpty && placing == null
+        ? null
+        : DrawingPainter(
+            canvas: canvas,
+            projection: projection,
+            textStyle: style.labelStyle.textStyle,
+            formatPrice: formatPrice,
+            intervalMs: intervalMs,
+            handleFill: style.colors.background,
+            handleSpot: handleSpot,
+          );
+    if (drawingPainter != null) {
+      _dimmed(canvas, () {
+        for (final drawing in drawings) {
+          if (!drawing.selected) drawingPainter.draw(drawing);
+        }
+      });
+    }
+
+    final candlePainter = CandlePainter(
+      canvas: canvas,
+      projection: projection,
+      candles: candles,
+      firstIndex: firstIndex,
+      endIndex: effectiveEndIndex,
+      style: style,
+      priceAxis: priceAxis,
+      timeAxis: timeAxis,
+    );
+    if (style.chartType == ChartType.line) {
+      candlePainter.drawCloseLine();
+    } else {
+      candlePainter.drawCandles();
+    }
+
     // Draft entry/SL/TP lines, then the orders.
     PriceLinePainter(canvas: canvas, projection: projection, priceAxis: priceAxis, timeAxis: timeAxis)
       ..drawLines(lines)
@@ -197,22 +216,14 @@ class ChartPainter extends CustomPainter {
       style: style,
     ).draw(positions);
 
-    if (drawings.isNotEmpty || placing != null) {
-      final painter = DrawingPainter(
-        canvas: canvas,
-        projection: projection,
-        textStyle: style.labelStyle.textStyle,
-        formatPrice: formatPrice,
-        intervalMs: intervalMs,
-        handleFill: style.colors.background,
-        handleSpot: handleSpot,
-      );
+    // The drawing the user is working on comes to the front.
+    if (drawingPainter != null) {
       _dimmed(canvas, () {
         for (final drawing in drawings) {
-          painter.draw(drawing);
+          if (drawing.selected) drawingPainter.draw(drawing);
         }
       });
-      if (placing != null) painter.draw(placing!);
+      if (placing case final draft?) drawingPainter.draw(draft);
     }
 
     for (var i = 0; i < panes.length; i++) {

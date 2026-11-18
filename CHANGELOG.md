@@ -1,6 +1,7 @@
 ## Unreleased
 
 * Depends on `package:flutter/widgets.dart` alone, not the deprecated `material.dart`; the default colours are unchanged.
+* Candles are painted over studies and drawings; the selected drawing, and the one being placed, over the candles and trade objects.
 
 ## 0.14.0
 

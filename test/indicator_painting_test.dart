@@ -25,6 +25,7 @@ Future<void> _pumpChart(
   List<ChartCandle>? candles,
   Duration interval = const Duration(minutes: 1),
   ChartStyle style = const ChartStyle(),
+  List<ChartDrawing> drawings = const [],
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -36,6 +37,7 @@ Future<void> _pumpChart(
           positions: const [],
           style: style,
           indicators: indicators,
+          drawings: drawings,
           interval: interval,
           viewConfig: const ChartViewConfig(),
           viewResetKey: 'BTC',
@@ -52,6 +54,52 @@ Future<void> _pumpChart(
 }
 
 void main() {
+  testWidgets('candles are painted over studies and unselected drawings, under the selected one', (tester) async {
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter);
+    const study = Color(0xFF0000FF);
+    const drawing = Color(0xFF00FF00);
+    final candles = _candles();
+    final line = ChartTrendLine(
+      id: 1,
+      points: [
+        Coordinates(timestamp: candles[5].timestamp, price: 100),
+        Coordinates(timestamp: candles[30].timestamp, price: 130),
+      ],
+      color: drawing,
+    );
+    final up = const ChartStyle().colors.upCandle;
+    const ema = [ChartEma(period: 5, color: study)];
+    // `line` fails on the first drawLine of another colour; this skips to the drawing's.
+    bool drawingLine(Symbol method, List<dynamic> args) => method == #drawLine && (args[2] as Paint).color == drawing;
+
+    await _pumpChart(tester, ema, candles: candles, drawings: [line]);
+    expect(
+      chart,
+      paints
+        ..path(color: study)
+        ..something(drawingLine)
+        ..rect(color: up),
+    );
+    expect(
+      chart,
+      isNot(
+        paints
+          ..rect(color: up)
+          ..something(drawingLine),
+      ),
+    );
+
+    await _pumpChart(tester, ema, candles: candles, drawings: [line.copyWith(selected: true)]);
+    expect(
+      chart,
+      paints
+        ..path(color: study)
+        ..rect(color: up)
+        ..something(drawingLine)
+        ..circle(color: drawing),
+    );
+  });
+
   testWidgets('studies are painted in a translucent layer only below full opacity', (tester) async {
     final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter);
     const ema = [ChartEma(period: 5, color: Colors.blue)];
@@ -319,7 +367,9 @@ void main() {
     );
     expect(
       chart,
-      paints..something((method, args) => method == #drawPoints && (args[2] as Paint).color.toARGB32() == deadline.toARGB32()),
+      paints..something(
+        (method, args) => method == #drawPoints && (args[2] as Paint).color.toARGB32() == deadline.toARGB32(),
+      ),
     );
   });
 }
