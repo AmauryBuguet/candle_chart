@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A horizontal, draggable price line drawn across the full chart width
 /// (e.g. a draft entry/stop-loss/take-profit line).

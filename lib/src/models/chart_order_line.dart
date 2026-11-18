@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A resting order drawn on the chart from its placement time onward,
 /// with an optional "ghost" line back to its original price while being

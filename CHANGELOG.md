@@ -1,3 +1,7 @@
+## Unreleased
+
+* Depends on `package:flutter/widgets.dart` alone, not the deprecated `material.dart`; the default colours are unchanged.
+
 ## 0.14.0
 
 * `ChartForecast`: levels and bands bounded in time, which may run past the last candle, with a dashed line at each deadline.

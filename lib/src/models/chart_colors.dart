@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'chart_drawing.dart';
 
@@ -8,19 +8,19 @@ import 'chart_drawing.dart';
 class ChartColors extends Equatable {
   /// Creates a new instance of [ChartColors].
   const ChartColors({
-    this.background = Colors.transparent,
-    this.upCandle = Colors.white70,
-    this.downCandle = Colors.redAccent,
-    this.doji = Colors.blueAccent,
-    this.crosshair = Colors.white70,
-    this.crosshairLabelBackground = Colors.blueGrey,
-    this.crosshairLabelText = Colors.white,
-    this.cursor = Colors.white,
-    this.grid = Colors.white70,
-    this.positionProfit = Colors.green,
-    this.positionLoss = Colors.red,
-    this.line = Colors.white70,
-    this.drawing = Colors.blueAccent,
+    this.background = const Color(0x00000000),
+    this.upCandle = const Color(0xB3FFFFFF),
+    this.downCandle = const Color(0xFFFF5252),
+    this.doji = const Color(0xFF448AFF),
+    this.crosshair = const Color(0xB3FFFFFF),
+    this.crosshairLabelBackground = const Color(0xFF607D8B),
+    this.crosshairLabelText = const Color(0xFFFFFFFF),
+    this.cursor = const Color(0xFFFFFFFF),
+    this.grid = const Color(0xB3FFFFFF),
+    this.positionProfit = const Color(0xFF4CAF50),
+    this.positionLoss = const Color(0xFFF44336),
+    this.line = const Color(0xB3FFFFFF),
+    this.drawing = const Color(0xFF448AFF),
     this.fibLevels = const [],
   });
 

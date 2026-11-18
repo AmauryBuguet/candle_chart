@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Styling and spacing shared by every text label the chart draws: axis
 /// ticks and the crosshair's time/price labels.
@@ -10,7 +10,7 @@ class ChartLabelStyle extends Equatable {
     this.labelMargin = 7.0,
     this.minSpacingPxTimeAxis = 80,
     this.minSpacingPxPriceAxis = 50,
-    this.textStyle = const TextStyle(color: Colors.grey),
+    this.textStyle = const TextStyle(color: Color(0xFF9E9E9E)),
     this.locale = 'en_US',
   });
 
