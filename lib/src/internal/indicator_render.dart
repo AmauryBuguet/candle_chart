@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import '../models/chart_indicator.dart';
+
 /// How a series is drawn: a polyline through its values, one bar per value
 /// from the pane's zero line, or a level across each candle, joined while
 /// it holds and broken where it moves.
@@ -35,6 +37,17 @@ class IndicatorSeries {
   final String label;
 }
 
+/// A series of the host's, placed by time rather than by candle.
+class TimedSeries {
+  const TimedSeries({required this.points, required this.color, required this.width, required this.kind});
+
+  /// In time order.
+  final List<ChartSeriesPoint> points;
+  final Color color;
+  final double width;
+  final ChartSeriesKind kind;
+}
+
 /// A fill between two series of the same indicator, [above] where the
 /// first is over the second and [below] where it is under.
 class IndicatorBand {
@@ -66,13 +79,14 @@ class IndicatorBox {
   final String label;
 }
 
-/// Everything the painter needs to draw one indicator: its series, the
-/// fills between them, its boxes, the guide levels of a pane, and the
-/// pane's value range when it is fixed rather than fitted to what is
-/// visible.
+/// Everything the painter needs to draw one indicator: its series, by
+/// candle or by time, the fills between them, its boxes, the guide levels
+/// of a pane, and the pane's value range when it is fixed rather than
+/// fitted to what is visible.
 class IndicatorRender {
   const IndicatorRender({
     this.series = const [],
+    this.timed = const [],
     this.bands = const [],
     this.boxes = const [],
     this.levels = const [],
@@ -80,6 +94,7 @@ class IndicatorRender {
   });
 
   final List<IndicatorSeries> series;
+  final List<TimedSeries> timed;
   final List<IndicatorBand> bands;
   final List<IndicatorBox> boxes;
   final List<double> levels;

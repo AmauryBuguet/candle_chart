@@ -122,6 +122,62 @@ class ChartAtr extends ChartPaneIndicator {
   String formatValue(double value) => formatCompact(value);
 }
 
+/// How a [ChartSeriesPane] joins its points: straight from one to the next,
+/// or level until the next, then up or down to it.
+enum ChartSeriesKind { line, steps }
+
+/// A value at a time, one point of a [ChartSeriesPane].
+class ChartSeriesPoint extends Equatable {
+  const ChartSeriesPoint({required this.timestamp, required this.value});
+
+  /// Milliseconds since the epoch, on the candles' clock.
+  final int timestamp;
+  final double value;
+
+  @override
+  List<Object> get props => [timestamp, value];
+}
+
+/// A series the host supplies rather than one computed from the candles,
+/// such as an account's balance: [points] at whatever times they were taken,
+/// in time order and finite, drawn in their own pane against the chart's
+/// time axis. The series runs from its first point to its last: a level is
+/// not carried past the last point, nor a value read at the crosshair there.
+///
+/// [points] is compared by identity, so the series is not walked on every
+/// frame: pass a new list for new values, not the same list changed.
+class ChartSeriesPane extends ChartPaneIndicator {
+  const ChartSeriesPane({
+    required this.points,
+    required this.color,
+    this.kind = ChartSeriesKind.line,
+    this.width = 1.2,
+    this.zeroLine = false,
+    super.height,
+    super.label,
+  }) : assert(width > 0);
+
+  final List<ChartSeriesPoint> points;
+  final Color color;
+  final ChartSeriesKind kind;
+  final double width;
+
+  /// Whether a dashed line marks zero, which the pane's axis then keeps in view.
+  final bool zeroLine;
+
+  @override
+  List<Object> get props => [color, kind, width, zeroLine, height, label];
+
+  @override
+  bool operator ==(Object other) => super == other && other is ChartSeriesPane && identical(other.points, points);
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, identityHashCode(points));
+
+  @override
+  String formatValue(double value) => formatCompact(value);
+}
+
 /// A short reading of a value whose scale is unknown in advance: thousands
 /// and millions abbreviated, small values kept to a few significant digits.
 String formatCompact(double value) {

@@ -27,6 +27,7 @@ import 'position_painter.dart';
 import 'price_line_painter.dart';
 import 'profile_painter.dart';
 import 'series_painter.dart';
+import 'timed_series_painter.dart';
 
 /// An indicator with its computed series.
 typedef IndicatorEntry<T extends ChartIndicator> = (T indicator, IndicatorRender render);
@@ -244,6 +245,13 @@ class ChartPainter extends CustomPainter {
         yForValue: (v) => rect.top + (1 - (v - axis.start) / axis.range) * rect.height,
         textStyle: style.labelStyle.textStyle,
       ).draw(render);
+      TimedSeriesPainter(
+        canvas: canvas,
+        rect: rect,
+        timeAxis: timeAxis,
+        xForTime: (t) => _getXPositionFromTime(t, chartRect),
+        yForValue: (v) => rect.top + (1 - (v - axis.start) / axis.range) * rect.height,
+      ).draw(render.timed);
       _drawPaneLabel(canvas, rect, pane.label);
     }
 
@@ -272,6 +280,7 @@ class ChartPainter extends CustomPainter {
         armed: crosshairArmed,
         formatPrice: formatPrice,
         panes: [for (final (pane, _) in panes) pane],
+        paneTimed: [for (final (_, render) in panes) render.timed],
         paneAxes: paneAxes,
       ).draw(position, dateFormat);
     }

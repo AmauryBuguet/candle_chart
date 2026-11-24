@@ -1,5 +1,6 @@
-## Unreleased
+## 0.15.0
 
+* `ChartSeriesPane`: a series the host supplies, as `ChartSeriesPoint`s at any times, drawn in its own pane as a line or steps (`ChartSeriesKind`), with an optional zero line and its value marked at the crosshair.
 * Depends on `package:flutter/widgets.dart` alone, not the deprecated `material.dart`; the default colours are unchanged.
 * Candles are painted over studies and drawings; the selected drawing, and the one being placed, over the candles and trade objects.
 

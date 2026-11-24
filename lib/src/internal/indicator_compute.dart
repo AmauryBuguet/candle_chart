@@ -52,6 +52,10 @@ IndicatorRender renderIndicator(ChartIndicator indicator, List<ChartCandle> cand
     ChartAtr(:final period, :final color) => IndicatorRender(
       series: [IndicatorSeries(values: averageTrueRange(candles, period), color: color)],
     ),
+    ChartSeriesPane(:final points, :final color, :final width, :final kind, :final zeroLine) => IndicatorRender(
+      timed: [TimedSeries(points: points, color: color, width: width, kind: kind)],
+      levels: zeroLine ? const [0] : const [],
+    ),
   };
 }
 

@@ -9,7 +9,8 @@ void main() => runApp(
   ),
 );
 
-/// A random walk of hourly candles with an EMA, volume and RSI.
+/// A random walk of hourly candles with an EMA, volume, RSI and a profit
+/// curve the host supplies.
 class ExampleChart extends StatelessWidget {
   const ExampleChart({super.key});
 
@@ -35,18 +36,40 @@ class ExampleChart extends StatelessWidget {
     });
   }
 
+  /// A balance read at uneven times, every forty to a hundred minutes.
+  static List<ChartSeriesPoint> _profit(List<ChartCandle> candles) {
+    final random = Random(3);
+    final points = <ChartSeriesPoint>[];
+    var time = candles.first.timestamp;
+    var profit = 0.0;
+    while (time < candles.last.endTimestamp) {
+      points.add(ChartSeriesPoint(timestamp: time, value: profit));
+      profit += (random.nextDouble() - 0.48) * 6;
+      time += (40 + random.nextInt(60)) * Duration.millisecondsPerMinute;
+    }
+    return points;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final candles = _candles();
     return TradingChart(
-      candles: _candles(),
+      candles: candles,
       lines: const [],
       orderLines: const [],
       positions: const [],
       style: const ChartStyle(),
-      indicators: const [
-        ChartEma(period: 20, color: Colors.amber),
-        ChartVolume(label: 'Volume'),
-        ChartRsi(color: Colors.purple, label: 'RSI 14'),
+      indicators: [
+        const ChartEma(period: 20, color: Colors.amber),
+        const ChartVolume(label: 'Volume'),
+        const ChartRsi(color: Colors.purple, label: 'RSI 14'),
+        ChartSeriesPane(
+          points: _profit(candles),
+          color: Colors.teal,
+          kind: ChartSeriesKind.steps,
+          zeroLine: true,
+          label: 'Profit (\$)',
+        ),
       ],
       interval: interval,
       viewConfig: const ChartViewConfig(),
