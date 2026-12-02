@@ -123,11 +123,13 @@ void main() {
 
   test('a series pane compares its points by identity', () {
     final points = _points([(0, 1)]);
-    final pane = ChartSeriesPane(points: points, color: Colors.teal);
-    expect(ChartSeriesPane(points: points, color: Colors.teal), pane);
-    expect(ChartSeriesPane(points: points, color: Colors.teal).hashCode, pane.hashCode);
-    expect(ChartSeriesPane(points: _points([(0, 1)]), color: Colors.teal), isNot(pane));
-    expect(ChartSeriesPane(points: points, color: Colors.red), isNot(pane));
+    ChartSeriesPane pane(List<ChartSeriesPoint> points, Color color) => ChartSeriesPane(
+      series: [ChartSeries(points: points, color: color)],
+    );
+    expect(pane(points, Colors.teal), pane(points, Colors.teal));
+    expect(pane(points, Colors.teal).hashCode, pane(points, Colors.teal).hashCode);
+    expect(pane(_points([(0, 1)]), Colors.teal), isNot(pane(points, Colors.teal)));
+    expect(pane(points, Colors.red), isNot(pane(points, Colors.teal)));
   });
 
   testWidgets('a series pane is drawn by time under the price pane, its value marked at the crosshair', (
@@ -156,9 +158,7 @@ void main() {
             style: const ChartStyle(),
             indicators: [
               ChartSeriesPane(
-                points: points,
-                color: color,
-                kind: ChartSeriesKind.steps,
+                series: [ChartSeries(points: points, color: color, kind: ChartSeriesKind.steps)],
                 zeroLine: true,
                 label: 'Profit',
               ),
@@ -223,5 +223,103 @@ void main() {
             ((args[0] as Rect).center.dy - y).abs() < 1,
       ),
     );
+  });
+
+  testWidgets('a series overlay is drawn over the candles in price units, without a pane', (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const color = Color(0xFFD9844A);
+    final candles = _candles();
+    final start = candles.first.timestamp;
+    final points = _points([for (var k = 0; k < 40; k++) (start + k * _minute, 99.5 + (k % 3) * 0.5)]);
+    final controller = TradingChartController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TradingChart(
+            candles: candles,
+            lines: const [],
+            orderLines: const [],
+            positions: const [],
+            style: const ChartStyle(),
+            indicators: [
+              ChartSeriesOverlay(
+                series: [
+                  ChartSeries(points: points, color: color),
+                  ChartSeries(points: _points([(start, 100), (start + 30 * _minute, 101)]), color: Colors.pink),
+                ],
+              ),
+            ],
+            interval: const Duration(minutes: 1),
+            viewConfig: const ChartViewConfig(),
+            viewResetKey: 'BTC',
+            formatPrice: (price) => price.toStringAsFixed(1),
+            onPointerDownInChart: (_, _, _, _) {},
+            onPointerDownOutsideChart: () {},
+            onDragUpdate: (_, _, _) => false,
+            onDragEnd: () async {},
+            controller: controller,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(controller.transform!.panes, isEmpty);
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter);
+    expect(
+      chart,
+      paints
+        ..something((method, args) => method == #drawPath && (args[1] as Paint).color.toARGB32() == color.toARGB32())
+        ..something(
+          (method, args) => method == #drawPath && (args[1] as Paint).color.toARGB32() == Colors.pink.toARGB32(),
+        ),
+    );
+
+    // A series of one point shows as a dot.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TradingChart(
+            candles: candles,
+            lines: const [],
+            orderLines: const [],
+            positions: const [],
+            style: const ChartStyle(),
+            indicators: [
+              ChartSeriesOverlay(
+                series: [
+                  ChartSeries(points: _points([(start + 30 * _minute, 100)]), color: color),
+                ],
+              ),
+            ],
+            interval: const Duration(minutes: 1),
+            viewConfig: const ChartViewConfig(),
+            viewResetKey: 'BTC',
+            formatPrice: (price) => price.toStringAsFixed(1),
+            onPointerDownInChart: (_, _, _, _) {},
+            onPointerDownOutsideChart: () {},
+            onDragUpdate: (_, _, _) => false,
+            onDragEnd: () async {},
+            controller: controller,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      chart,
+      paints
+        ..something((method, args) => method == #drawCircle && (args[2] as Paint).color.toARGB32() == color.toARGB32()),
+    );
+
+    final points2 = _points([(start, 1)]);
+    ChartSeriesOverlay overlay(List<ChartSeriesPoint> points) => ChartSeriesOverlay(
+      series: [ChartSeries(points: points, color: color)],
+    );
+    expect(overlay(points2), overlay(points2));
+    expect(overlay(_points([(start, 1)])), isNot(overlay(points2)));
   });
 }

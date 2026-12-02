@@ -33,6 +33,16 @@ class TimedSeriesPainter {
     final points = series.points;
     final (from, to) = visiblePoints(points, timeAxis.start, timeAxis.end);
     if (to - from < 1) return;
+    // A series of one point has no segment to stroke: it shows as a dot.
+    if (points.length == 1) {
+      final only = points.single;
+      canvas.drawCircle(
+        Offset(xForTime(only.timestamp), yForValue(only.value)),
+        series.width + 1,
+        Paint()..color = series.color,
+      );
+      return;
+    }
     final path = Path()..moveTo(xForTime(points[from].timestamp), yForValue(points[from].value));
     for (var i = from + 1; i < to; i++) {
       final x = xForTime(points[i].timestamp);

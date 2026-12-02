@@ -361,3 +361,14 @@ class ChartSessions extends ChartOverlay {
   @override
   List<Object?> get props => [asiaColor, londonColor, newYorkColor, asiaLabel, londonLabel, newYorkLabel];
 }
+
+/// [series] the host supplies, drawn over the candles in price units, such
+/// as levels computed elsewhere. They do not stretch the price axis.
+class ChartSeriesOverlay extends ChartOverlay {
+  const ChartSeriesOverlay({required this.series});
+
+  final List<ChartSeries> series;
+
+  @override
+  List<Object> get props => [series];
+}

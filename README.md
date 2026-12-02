@@ -15,10 +15,11 @@ An independent, embeddable candlestick trading chart widget for Flutter.
   `ChartOrderBookProfile`, `ChartPeriodLevels`, `ChartSessions`; the two
   profiles stand against either edge) or in a pane of their own under the
   price pane, on their own value axis (`ChartVolume`, `ChartRsi`, `ChartMacd`,
-  `ChartStochastic`, `ChartAtr`). `ChartSeriesPane` puts a series the host
-  supplies in such a pane: values at any times, not tied to the candles,
+  `ChartStochastic`, `ChartAtr`). `ChartSeriesPane` puts series the host
+  supplies (`ChartSeries`) in such a pane: values at any times, not tied to the candles,
   drawn as a line or steps, with an optional zero line and its value marked
-  at the crosshair. Panes stack in
+  at the crosshair; `ChartSeriesOverlay` draws them over the candles, in
+  price units. Panes stack in
   list order with a drag handle above each and their `label` in the top-left
   corner; `ChartTransform.panes` tells a
   host where they are.

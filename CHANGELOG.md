@@ -1,3 +1,9 @@
+## 0.16.0
+
+* `ChartSeriesOverlay`: series the host supplies, drawn over the candles in price units; they do not stretch the price axis.
+* A series of a single point shows as a dot.
+* Breaking: `ChartSeriesPane` takes a list of `ChartSeries` (points, colour, kind, width) drawn in the same pane, in place of one series' fields.
+
 ## 0.15.0
 
 * `ChartSeriesPane`: a series the host supplies, as `ChartSeriesPoint`s at any times, drawn in its own pane as a line or steps (`ChartSeriesKind`), with an optional zero line and its value marked at the crosshair.

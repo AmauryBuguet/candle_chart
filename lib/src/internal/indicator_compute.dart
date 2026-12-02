@@ -41,6 +41,7 @@ IndicatorRender renderIndicator(ChartIndicator indicator, List<ChartCandle> cand
     ChartPeriodLevels() => _periodLevels(candles, indicator),
     ChartSessions() => _sessions(candles, indicator),
     ChartVolumeProfile() || ChartOrderBookProfile() || ChartForecast() => const IndicatorRender(),
+    ChartSeriesOverlay(:final series) => IndicatorRender(timed: [for (final s in series) _timed(s)]),
     ChartVolume() => _volume(candles, colors),
     ChartRsi(:final period, :final color, :final overbought, :final oversold) => IndicatorRender(
       series: [IndicatorSeries(values: relativeStrengthIndex(candles, period), color: color)],
@@ -52,12 +53,14 @@ IndicatorRender renderIndicator(ChartIndicator indicator, List<ChartCandle> cand
     ChartAtr(:final period, :final color) => IndicatorRender(
       series: [IndicatorSeries(values: averageTrueRange(candles, period), color: color)],
     ),
-    ChartSeriesPane(:final points, :final color, :final width, :final kind, :final zeroLine) => IndicatorRender(
-      timed: [TimedSeries(points: points, color: color, width: width, kind: kind)],
+    ChartSeriesPane(:final series, :final zeroLine) => IndicatorRender(
+      timed: [for (final s in series) _timed(s)],
       levels: zeroLine ? const [0] : const [],
     ),
   };
 }
+
+TimedSeries _timed(ChartSeries s) => TimedSeries(points: s.points, color: s.color, width: s.width, kind: s.kind);
 
 /// An indicator's render over a list of candles, with what it takes to
 /// carry it on when only the candles from some index on have changed.

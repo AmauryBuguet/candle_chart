@@ -167,6 +167,13 @@ class ChartPainter extends CustomPainter {
         yForValue: (v) => _getYPositionFromPrice(v, chartRect),
         textStyle: style.labelStyle.textStyle,
       ).draw(_combinedOverlays());
+      TimedSeriesPainter(
+        canvas: canvas,
+        rect: chartRect,
+        timeAxis: timeAxis,
+        xForTime: (t) => _getXPositionFromTime(t, chartRect),
+        yForValue: (v) => _getYPositionFromPrice(v, chartRect),
+      ).draw([for (final (_, render) in overlays) ...render.timed]);
     });
 
     final drawingPainter = drawings.isEmpty && placing == null

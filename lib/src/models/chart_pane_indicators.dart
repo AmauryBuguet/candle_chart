@@ -122,11 +122,11 @@ class ChartAtr extends ChartPaneIndicator {
   String formatValue(double value) => formatCompact(value);
 }
 
-/// How a [ChartSeriesPane] joins its points: straight from one to the next,
+/// How a [ChartSeries] joins its points: straight from one to the next,
 /// or level until the next, then up or down to it.
 enum ChartSeriesKind { line, steps }
 
-/// A value at a time, one point of a [ChartSeriesPane].
+/// A value at a time, one point of a [ChartSeries].
 class ChartSeriesPoint extends Equatable {
   const ChartSeriesPoint({required this.timestamp, required this.value});
 
@@ -140,21 +140,18 @@ class ChartSeriesPoint extends Equatable {
 
 /// A series the host supplies rather than one computed from the candles,
 /// such as an account's balance: [points] at whatever times they were taken,
-/// in time order and finite, drawn in their own pane against the chart's
-/// time axis. The series runs from its first point to its last: a level is
-/// not carried past the last point, nor a value read at the crosshair there.
+/// in time order and finite, drawn against the chart's time axis. It runs
+/// from its first point to its last: a level is not carried past the last
+/// point, nor a value read at the crosshair there.
 ///
 /// [points] is compared by identity, so the series is not walked on every
 /// frame: pass a new list for new values, not the same list changed.
-class ChartSeriesPane extends ChartPaneIndicator {
-  const ChartSeriesPane({
+class ChartSeries extends Equatable {
+  const ChartSeries({
     required this.points,
     required this.color,
     this.kind = ChartSeriesKind.line,
     this.width = 1.2,
-    this.zeroLine = false,
-    super.height,
-    super.label,
   }) : assert(width > 0);
 
   final List<ChartSeriesPoint> points;
@@ -162,17 +159,27 @@ class ChartSeriesPane extends ChartPaneIndicator {
   final ChartSeriesKind kind;
   final double width;
 
+  @override
+  List<Object> get props => [color, kind, width];
+
+  @override
+  bool operator ==(Object other) => super == other && other is ChartSeries && identical(other.points, points);
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, identityHashCode(points));
+}
+
+/// [series] the host supplies, drawn together in a pane of their own.
+class ChartSeriesPane extends ChartPaneIndicator {
+  const ChartSeriesPane({required this.series, this.zeroLine = false, super.height, super.label});
+
+  final List<ChartSeries> series;
+
   /// Whether a dashed line marks zero, which the pane's axis then keeps in view.
   final bool zeroLine;
 
   @override
-  List<Object> get props => [color, kind, width, zeroLine, height, label];
-
-  @override
-  bool operator ==(Object other) => super == other && other is ChartSeriesPane && identical(other.points, points);
-
-  @override
-  int get hashCode => Object.hash(super.hashCode, identityHashCode(points));
+  List<Object> get props => [series, zeroLine, height, label];
 
   @override
   String formatValue(double value) => formatCompact(value);

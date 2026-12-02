@@ -64,9 +64,7 @@ class ExampleChart extends StatelessWidget {
         const ChartVolume(label: 'Volume'),
         const ChartRsi(color: Colors.purple, label: 'RSI 14'),
         ChartSeriesPane(
-          points: _profit(candles),
-          color: Colors.teal,
-          kind: ChartSeriesKind.steps,
+          series: [ChartSeries(points: _profit(candles), color: Colors.teal, kind: ChartSeriesKind.steps)],
           zeroLine: true,
           label: 'Profit (\$)',
         ),
