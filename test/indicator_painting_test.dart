@@ -112,6 +112,36 @@ void main() {
     expect(chart, layer);
   });
 
+  testWidgets('the volume profile counts only candles in view, and is gone past the oldest', (tester) async {
+    final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter);
+    const bar = Color(0xFF0000FF);
+    bool profileBar(Symbol method, List<dynamic> args) =>
+        method == #drawRect && (args[1] as Paint).color.toARGB32() == bar.toARGB32();
+
+    final candles = [
+      for (final c in _candles())
+        ChartCandle(
+          timestamp: c.timestamp,
+          endTimestamp: c.endTimestamp,
+          open: c.open,
+          high: c.high,
+          low: c.low,
+          close: c.close,
+          volume: 1,
+        ),
+    ];
+    await _pumpChart(tester, const [ChartVolumeProfile(color: bar, pocColor: Color(0xFFFF0000))], candles: candles);
+    expect(chart, paints..something(profileBar));
+
+    for (var i = 0; i < 20; i++) {
+      await tester.dragFrom(tester.getCenter(chart), const Offset(300, 0));
+      await tester.pumpAndSettle();
+    }
+    final painter = tester.widget<CustomPaint>(chart).painter! as ChartPainter;
+    expect(painter.timeAxis.end, lessThan(candles.first.timestamp));
+    expect(chart, isNot(paints..something(profileBar)));
+  });
+
   testWidgets('the order book profile draws bids and asks translucent against its side', (tester) async {
     final chart = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ChartPainter);
     const bid = Color(0xFF00AA00);

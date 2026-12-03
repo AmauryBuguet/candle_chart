@@ -134,7 +134,7 @@ class ChartPainter extends CustomPainter {
     final dateFormat = axes.drawTimeAxis(projection.xForTime);
 
     _dimmed(canvas, () {
-      final profiles = ProfilePainter(canvas: canvas, projection: projection, priceAxis: priceAxis);
+      final profiles = ProfilePainter(canvas: canvas, projection: projection, priceAxis: priceAxis, timeAxis: timeAxis);
       for (final (overlay, _) in overlays) {
         if (overlay is ChartVolumeProfile) {
           profiles.drawVolumeProfile(candles, firstIndex, effectiveEndIndex, overlay);

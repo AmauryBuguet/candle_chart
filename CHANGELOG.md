@@ -1,3 +1,7 @@
+## 0.16.1
+
+* The volume profile counts only the candles in view: panned past the oldest one, it no longer shows that candle's volume.
+
 ## 0.16.0
 
 * `ChartSeriesOverlay`: series the host supplies, drawn over the candles in price units; they do not stretch the price axis.

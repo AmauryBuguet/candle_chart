@@ -19,13 +19,16 @@ const double _bookProfileOpacity = 0.4;
 /// Draws the price pane's horizontal profiles: the visible range's volume
 /// and the order book's resting size, against their side of the pane.
 class ProfilePainter {
-  ProfilePainter({required this.canvas, required this.projection, required this.priceAxis});
+  ProfilePainter({required this.canvas, required this.projection, required this.priceAxis, required this.timeAxis});
 
   final Canvas canvas;
 
   /// The price pane's mapping.
   final DrawingProjection projection;
   final PriceAxis priceAxis;
+
+  /// The visible time range: only candles overlapping it count.
+  final TimeAxis timeAxis;
 
   /// Draws the Visible Range Volume Profile against its side of the chart.
   void drawVolumeProfile(List<ChartCandle> candles, int firstIndex, int effectiveEndIndex, ChartVolumeProfile profile) {
@@ -44,6 +47,7 @@ class ProfilePainter {
     // 2. Distribute volume of visible candles across bins
     for (int i = firstIndex; i < effectiveEndIndex; i++) {
       final candle = candles[i];
+      if (candle.endTimestamp <= timeAxis.start || candle.timestamp >= timeAxis.end) continue;
       int startBin = ((candle.low - priceAxis.start) / binPriceHeight).floor();
       int endBin = ((candle.high - priceAxis.start) / binPriceHeight).floor();
 
