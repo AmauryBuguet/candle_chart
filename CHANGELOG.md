@@ -1,3 +1,7 @@
+## Unreleased
+
+* `ChartColors.copyWith`.
+
 ## 0.16.1
 
 * The volume profile counts only the candles in view: panned past the oldest one, it no longer shows that candle's volume.

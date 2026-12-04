@@ -70,6 +70,41 @@ class ChartColors extends Equatable {
   /// not here takes the drawing's.
   final List<ChartFibLevel> fibLevels;
 
+  /// Returns a copy of these colours with the given ones replaced.
+  ChartColors copyWith({
+    Color? background,
+    Color? upCandle,
+    Color? downCandle,
+    Color? doji,
+    Color? crosshair,
+    Color? crosshairLabelBackground,
+    Color? crosshairLabelText,
+    Color? cursor,
+    Color? grid,
+    Color? positionProfit,
+    Color? positionLoss,
+    Color? line,
+    Color? drawing,
+    List<ChartFibLevel>? fibLevels,
+  }) {
+    return ChartColors(
+      background: background ?? this.background,
+      upCandle: upCandle ?? this.upCandle,
+      downCandle: downCandle ?? this.downCandle,
+      doji: doji ?? this.doji,
+      crosshair: crosshair ?? this.crosshair,
+      crosshairLabelBackground: crosshairLabelBackground ?? this.crosshairLabelBackground,
+      crosshairLabelText: crosshairLabelText ?? this.crosshairLabelText,
+      cursor: cursor ?? this.cursor,
+      grid: grid ?? this.grid,
+      positionProfit: positionProfit ?? this.positionProfit,
+      positionLoss: positionLoss ?? this.positionLoss,
+      line: line ?? this.line,
+      drawing: drawing ?? this.drawing,
+      fibLevels: fibLevels ?? this.fibLevels,
+    );
+  }
+
   @override
   List<Object> get props => [
     fibLevels,
